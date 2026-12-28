@@ -43,11 +43,11 @@ export function PenyediaSesi({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  const lolosMfa = !!sesi && bacaAal(sesi.access_token) === 'aal2';
+  const aal = sesi ? bacaAal(sesi.access_token) : undefined;
   const profil = useQuery({
-    queryKey: ['saya', sesi?.user.id],
+    queryKey: ['saya', sesi?.user.id, aal],
     queryFn: ({ signal }) => ambil('/api/saya', skemaSaya, signal),
-    enabled: lolosMfa,
+    enabled: !!sesi,
   });
 
   const keluar = useCallback(
@@ -61,6 +61,8 @@ export function PenyediaSesi({ children }: { children: ReactNode }) {
     [klien],
   );
 
+  // Verifikasi dua langkah hanya diminta bila sakelarnya menyala di database.
+  const perluMfa = !!profil.data?.wajib_mfa && !profil.data.sesi_sah && aal !== 'aal2';
   const bolehMasuk = !!profil.data?.aktif && profil.data.sesi_sah;
   const idSesi = bolehMasuk ? sesi?.user.id : undefined;
   useEffect(() => {
@@ -69,14 +71,14 @@ export function PenyediaSesi({ children }: { children: ReactNode }) {
 
   // Sesi ditolak server atau melewati 12 jam: minta masuk lagi.
   const kedaluwarsa =
-    (profil.error instanceof GalatPermintaan && profil.error.status === 401) || (profil.data && !profil.data.sesi_sah);
+    (profil.error instanceof GalatPermintaan && profil.error.status === 401) || (profil.data && !profil.data.sesi_sah && !perluMfa);
   useEffect(() => {
     if (!kedaluwarsa) return;
     setPesan('Sesi berakhir. Silakan masuk lagi.');
     void supabase?.auth.signOut({ scope: 'local' }).then(() => klien.clear());
   }, [kedaluwarsa, klien]);
 
-  const tahap: Tahap = sesi === undefined ? 'memuat' : !sesi ? 'keluar' : lolosMfa ? 'masuk' : 'verifikasi';
+  const tahap: Tahap = sesi === undefined ? 'memuat' : !sesi ? 'keluar' : perluMfa ? 'verifikasi' : 'masuk';
   return (
     <Konteks.Provider value={{ tahap, saya: profil.data, galat: profil.error, muatUlang: () => void profil.refetch(), keluar, pesan }}>
       {children}

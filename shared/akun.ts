@@ -11,6 +11,8 @@ export const saya = z.object({
   peran: peran.nullable(),
   aktif: z.boolean(),
   sesi_sah: z.boolean(),
+  // Bila migrasi 0003 belum dijalankan, anggap wajib.
+  wajib_mfa: z.boolean().default(true),
   unit: z.array(unit),
 });
 

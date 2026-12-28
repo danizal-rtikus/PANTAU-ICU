@@ -38,9 +38,11 @@ Perlu Node.js 22.
 3. Jadikan akun pertama sebagai admin lewat SQL Editor: `select privat.jadikan_admin('email@contoh.id');`
 4. Admin mengatur nama, peran, unit, dan status akun lain dari menu Pengguna.
 
-Aturan sesi: verifikasi dua langkah wajib, keluar otomatis setelah 15 menit tanpa aktivitas, dan masuk ulang setiap 12 jam. Batas 12 jam diperiksa di database.
+Aturan sesi: keluar otomatis setelah 15 menit tanpa aktivitas, dan masuk ulang setiap 12 jam. Batas 12 jam diperiksa di database.
 
-Bila ponsel autentikator hilang, admin Supabase menghapus faktor MFA pengguna itu, lalu pengguna memasang ulang saat masuk.
+Verifikasi dua langkah (MFA) dimatikan selama prototipe. **Wajib dinyalakan sebelum data pasien asli masuk**, lewat SQL Editor: `select privat.atur_mfa(true);`
+
+Setelah MFA menyala, bila ponsel autentikator hilang, admin Supabase menghapus faktor MFA pengguna itu, lalu pengguna memasang ulang saat masuk.
 
 ## Susunan folder
 

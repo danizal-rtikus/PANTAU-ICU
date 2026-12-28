@@ -5,7 +5,7 @@ import { PERAN, type Peran } from '../../shared/peran';
 import { ambil, pesanGalat } from '../api';
 
 const TINDAKAN: Record<BarisLog['tindakan'], string> = { masuk: 'Masuk', keluar: 'Keluar', lihat: 'Melihat', ubah: 'Mengubah', ditolak: 'Ditolak' };
-const OBJEK: Record<string, string> = { sesi: 'Sesi', unit: 'Unit', pengguna: 'Pengguna', daftar_pengguna: 'Daftar pengguna', log_audit: 'Log audit' };
+const OBJEK: Record<string, string> = { sesi: 'Sesi', unit: 'Unit', pengguna: 'Pengguna', daftar_pengguna: 'Daftar pengguna', log_audit: 'Log audit', pengaturan: 'Pengaturan' };
 const KOLOM: Record<string, string> = { nama: 'Nama', peran: 'Peran', aktif: 'Aktif', unit: 'Unit' };
 
 const teks = (v: unknown): string =>

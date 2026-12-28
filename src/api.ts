@@ -29,7 +29,7 @@ async function kirim(jalur: string, init: RequestInit = {}): Promise<Response> {
   return res;
 }
 
-export async function ambil<T>(jalur: string, skema: z.ZodType<T>, signal?: AbortSignal): Promise<T> {
+export async function ambil<T>(jalur: string, skema: z.ZodType<T, unknown>, signal?: AbortSignal): Promise<T> {
   return skema.parse(await (await kirim(jalur, signal ? { signal } : {})).json());
 }
 

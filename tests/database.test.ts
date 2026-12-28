@@ -9,10 +9,10 @@ const db = new PGlite();
 let icu = '';
 let uji = '';
 
-type Opsi = { aal?: string; umurJam?: number; sesi?: string };
+type Opsi = { aal?: string; metode?: string; umurJam?: number; sesi?: string };
 async function sebagai<T = unknown>(id: string | null, sql: string, param: unknown[] = [], o: Opsi = {}) {
-  const { aal = 'aal2', umurJam = 0, sesi = `sesi-${id}` } = o;
-  const klaim = id ? { sub: id, aal, session_id: sesi, amr: [{ method: 'totp', timestamp: Math.floor(Date.now() / 1000) - umurJam * 3600 }] } : {};
+  const { aal = 'aal2', metode = 'totp', umurJam = 0, sesi = `sesi-${id}` } = o;
+  const klaim = id ? { sub: id, aal, session_id: sesi, amr: [{ method: metode, timestamp: Math.floor(Date.now() / 1000) - umurJam * 3600 }] } : {};
   return db.transaction(async (tx) => {
     await tx.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify(klaim)]);
     await tx.exec(`set local role ${id ? 'authenticated' : 'anon'}`);
@@ -33,7 +33,7 @@ beforeAll(async () => {
     create function auth.uid() returns uuid language sql stable as $$ select (auth.jwt() ->> 'sub')::uuid $$;
     alter default privileges in schema public grant all on functions to anon, authenticated;
     insert into auth.users values ('${ADMIN}', 'admin@contoh.id');`);
-  for (const f of ['0001_cek_koneksi', '0002_akun_dan_audit']) await db.exec(readFileSync(`supabase/migrations/${f}.sql`, 'utf8'));
+  for (const f of ['0001_cek_koneksi', '0002_akun_dan_audit', '0003_sakelar_mfa']) await db.exec(readFileSync(`supabase/migrations/${f}.sql`, 'utf8'));
   await db.exec(`insert into auth.users values ('${PERAWAT}', 'perawat@contoh.id'), ('${BARU}', 'baru@contoh.id')`);
   await db.query("select privat.jadikan_admin('Admin@contoh.id')");
   const u = await db.query<{ id: string; kode: string }>('select id, kode from privat.unit');
@@ -63,8 +63,20 @@ describe('hak akses', () => {
     await expect(sebagai(PERAWAT, 'select public.daftar_log() h')).rejects.toThrow('Akses ditolak');
     await expect(sebagai(PERAWAT, "select public.atur_pengguna($1, 'X', 'admin', true, '{}') h", [PERAWAT])).rejects.toThrow('Akses ditolak');
   });
-  it('menolak sesi tanpa MFA dan sesi lebih dari 12 jam', async () => {
-    await expect(sebagai(PERAWAT, 'select public.buka_unit($1) h', [icu], { aal: 'aal1' })).rejects.toThrow('Akses ditolak');
+  it('menerima kata sandi saja selama MFA mati, dan menolaknya saat MFA menyala', async () => {
+    const o = { aal: 'aal1', metode: 'password' };
+    expect(await sebagai(PERAWAT, 'select public.saya() h', [], o)).toMatchObject({ sesi_sah: true, wajib_mfa: false });
+    expect(await sebagai(PERAWAT, 'select public.buka_unit($1) h', [icu], o)).toMatchObject({ kode: 'ICU' });
+    await db.query('select privat.atur_mfa(true)');
+    expect(await sebagai(PERAWAT, 'select public.saya() h', [], o)).toMatchObject({ sesi_sah: false, wajib_mfa: true, unit: [] });
+    await expect(sebagai(PERAWAT, 'select public.buka_unit($1) h', [icu], o)).rejects.toThrow('Akses ditolak');
+    expect(await sebagai(PERAWAT, 'select public.buka_unit($1) h', [icu])).toMatchObject({ kode: 'ICU' });
+    await db.query('select privat.atur_mfa(false)');
+    await expect(sebagai(ADMIN, 'select privat.atur_mfa(false) h')).rejects.toThrow(/permission denied/);
+  });
+  it('menolak sesi lebih dari 12 jam', async () => {
+    await expect(sebagai(PERAWAT, 'select public.buka_unit($1) h', [icu], { aal: 'aal1', metode: 'password', umurJam: 13 })).rejects.toThrow('Akses ditolak');
+    await expect(sebagai(PERAWAT, 'select public.buka_unit($1) h', [icu], { metode: 'token_refresh' })).rejects.toThrow('Akses ditolak');
     await expect(sebagai(PERAWAT, 'select public.buka_unit($1) h', [icu], { umurJam: 13 })).rejects.toThrow('Akses ditolak');
     expect(await sebagai(PERAWAT, 'select public.saya() h', [], { umurJam: 13 })).toMatchObject({ sesi_sah: false, unit: [] });
   });
