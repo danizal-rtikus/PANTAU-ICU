@@ -53,6 +53,10 @@ Setelah MFA menyala, bila ponsel autentikator hilang, admin Supabase menghapus f
 - Perubahan dikirim ke komputer lain lewat Supabase Realtime tanpa isi klinis. Bila sinyal itu tidak tersambung, aplikasi memeriksa nomor versi unit tiap 3 detik.
 - Koreksi data pasien wajib beralasan, dan nilai lamanya tersimpan. Log audit hanya memuat nama kolom, bukan isinya.
 
+## Tema tampilan
+
+Bawaannya terang dan tidak mengikuti sistem operasi. Tombol di bilah atas mengganti tema, dan pilihannya disimpan per browser.
+
 ## Susunan folder
 
 | Folder | Isi |

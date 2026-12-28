@@ -16,6 +16,7 @@ import { HalamanStatus } from './pages/HalamanStatus';
 import { HalamanVerifikasi } from './pages/HalamanVerifikasi';
 import { usePantauUnit } from './pantauUnit';
 import { useSesi } from './sesi';
+import { TombolTema } from './TombolTema';
 
 const PITA = 'Prototipe Fase 3. Jangan memasukkan data pasien asli.';
 const Logo = () => (
@@ -27,7 +28,7 @@ function Kerangka({ menu, children }: { menu?: ReactNode; children: ReactNode })
   return (
     <>
       <a className="lompat" href="#isi">Langsung ke isi</a>
-      <header className="atas"><Logo />{menu && <nav aria-label="Menu utama">{menu}</nav>}<p className="pil">{PITA}</p></header>
+      <header className="atas"><Logo />{menu && <nav aria-label="Menu utama">{menu}</nav>}<p className="pil">{PITA}</p><TombolTema /></header>
       <main id="isi" tabIndex={-1}>{children}</main>
     </>
   );
@@ -110,7 +111,7 @@ function Dalam({ peran }: { peran: Peran }) {
   if (peran === 'layar')
     return (
       <div className="layar">
-        <header className="atas"><Logo />{sinkron}<p className="pil">{PITA}</p>{tombolKeluar}</header>
+        <header className="atas"><Logo />{sinkron}<p className="pil">{PITA}</p><TombolTema />{tombolKeluar}</header>
         <main id="isi" tabIndex={-1}>{rute}</main>
       </div>
     );
@@ -128,7 +129,7 @@ function Dalam({ peran }: { peran: Peran }) {
         <div className="akun"><span>{saya?.nama || saya?.email}<span className="bantuan">{PERAN[peran]}</span></span>{tombolKeluar}</div>
       </aside>
       <div className="bidang">
-        <header className="atas"><span className="jejak">{pantau.data?.nama ?? 'PANTAU ICU'} / <b>{halaman ?? 'Tidak ditemukan'}</b></span>{sinkron}<p className="pil">{PITA}</p></header>
+        <header className="atas"><span className="jejak">{pantau.data?.nama ?? 'PANTAU ICU'} / <b>{halaman ?? 'Tidak ditemukan'}</b></span>{sinkron}<p className="pil">{PITA}</p><TombolTema /></header>
         <main id="isi" tabIndex={-1}>{rute}</main>
       </div>
       <JagaDiam habis={habis} />

@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --latar: light-dark(#fafafa, #111111);
   --permukaan: light-dark(#ffffff, #1b1b1b);
   --teks: light-dark(#171717, #ededed);
@@ -13,6 +13,7 @@
   --baik: light-dark(#1b5e3a, #86d3a5);
   --masalah: light-dark(#b42318, #ff9d94);
 }
+:root[data-tema='gelap'] { color-scheme: dark; }
 * { box-sizing: border-box; }
 body {
   margin: 0;
@@ -113,6 +114,7 @@ aside .merek { padding: 0 12px; }
 }
 .atas .pil { margin-left: auto; }
 .atas button { margin: 0; }
+.tema { display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; }
 .jejak { color: var(--teks-redup); }
 .jejak b { color: var(--teks); font-weight: 500; }
 .pil { margin: 0; padding: 3px 11px; border: 1px solid var(--garis); border-radius: 999px; color: var(--teks-redup); font-size: 13px; }

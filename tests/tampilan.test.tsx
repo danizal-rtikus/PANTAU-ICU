@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { BarisLog } from '../shared/akun';
 import { menuUntuk } from '../shared/peran';
 import { BATAS_DIAM_MS, JagaDiam } from '../src/JagaDiam';
 import { ringkas } from '../src/pages/HalamanLog';
 import { pesanVerifikasi } from '../src/pages/HalamanVerifikasi';
+import { TombolTema } from '../src/TombolTema';
 import { bacaAal } from '../src/sesi';
 
 beforeAll(() => {
@@ -57,4 +58,12 @@ it('membedakan penyebab verifikasi gagal', () => {
   expect(pesanVerifikasi({ status: 422, code: 'mfa_verification_failed' }, false)).toMatch(/kode terbaru/);
   expect(pesanVerifikasi({ status: 404, code: 'mfa_factor_not_found' }, true)).toMatch(/Muat ulang/);
   expect(pesanVerifikasi({ status: 429 }, true)).toMatch(/Terlalu banyak/);
+});
+
+it('mengganti tema dan menyimpan pilihannya', () => {
+  render(<TombolTema />);
+  fireEvent.click(screen.getByRole('button', { name: 'Mode gelap' }));
+  expect([document.documentElement.dataset.tema, localStorage.getItem('pantau-icu-tema')]).toEqual(['gelap', 'gelap']);
+  fireEvent.click(screen.getByRole('button', { name: 'Mode terang' }));
+  expect([document.documentElement.dataset.tema, localStorage.getItem('pantau-icu-tema')]).toEqual(['terang', 'terang']);
 });
