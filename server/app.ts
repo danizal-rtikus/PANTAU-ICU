@@ -1,11 +1,12 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { kejadianSesi, ubahPengguna } from '../shared/akun.js';
+import { isianPasien, keluarPasien, koreksiPasien, pindahBed, ubahBed } from '../shared/pasien.js';
 import type { StatusSistem } from '../shared/status.js';
 import { periksaSupabase, type Lingkungan } from './periksa.js';
 import { GalatApi, panggilFungsi } from './rpc.js';
 
-export const VERSI = '0.2.2';
+export const VERSI = '0.3.0';
 
 function baca<T>(skema: z.ZodType<T>, nilai: unknown): T {
   const hasil = skema.safeParse(nilai);
@@ -46,10 +47,48 @@ export function buatApp(env: Lingkungan, ambil: typeof fetch = fetch) {
     res.status(204).end();
   });
 
+  // Fungsi database mengembalikan null bila akses ditolak, supaya percobaannya tetap tercatat.
+  const berizin = async (req: Request, nama: string, argumen: Record<string, unknown>, pesan = 'Anda tidak punya akses ke data ini. Percobaan ini tercatat.') => {
+    const isi = await panggil(req, nama, argumen);
+    if (isi === null) throw new GalatApi(403, pesan);
+    return isi;
+  };
+
   app.get('/api/unit/:id', async (req, res) => {
-    const isi = await panggil(req, 'buka_unit', { p_unit: idValid(req) });
-    if (!isi) throw new GalatApi(403, 'Anda tidak bertugas di unit ini. Percobaan ini tercatat.');
-    res.json(isi);
+    res.json(await berizin(req, 'peta_unit', { p_unit: idValid(req) }, 'Anda tidak bertugas di unit ini. Percobaan ini tercatat.'));
+  });
+  app.get('/api/unit/:id/versi', async (req, res) => {
+    res.json(await berizin(req, 'versi_unit', { p_unit: idValid(req) }, 'Anda tidak bertugas di unit ini.'));
+  });
+  app.get('/api/unit/:id/keluar', async (req, res) => {
+    res.json(await berizin(req, 'pasien_keluar', { p_unit: idValid(req) }));
+  });
+
+  app.post('/api/bed/:id/terima', async (req, res) => {
+    const id = idValid(req);
+    res.status(201).json(await berizin(req, 'terima_pasien', { p_bed: id, p_data: baca(isianPasien, req.body) }));
+  });
+  app.put('/api/bed/:id', async (req, res) => {
+    const id = idValid(req);
+    res.json(await berizin(req, 'atur_bed', { p_bed: id, p_status: baca(ubahBed, req.body).status }));
+  });
+
+  app.get('/api/rawat/:id', async (req, res) => {
+    res.json(await berizin(req, 'detail_pasien', { p_rawat: idValid(req) }));
+  });
+  app.put('/api/rawat/:id', async (req, res) => {
+    const id = idValid(req);
+    const v = baca(koreksiPasien, req.body);
+    res.json(await berizin(req, 'koreksi_pasien', { p_rawat: id, p_data: v.data, p_alasan: v.alasan }));
+  });
+  app.post('/api/rawat/:id/pindah', async (req, res) => {
+    const id = idValid(req);
+    res.json(await berizin(req, 'pindah_bed', { p_rawat: id, p_bed: baca(pindahBed, req.body).bed }));
+  });
+  app.post('/api/rawat/:id/keluar', async (req, res) => {
+    const id = idValid(req);
+    const v = baca(keluarPasien, req.body);
+    res.json(await berizin(req, 'keluarkan_pasien', { p_rawat: id, p_cara: v.cara, p_waktu: v.waktu, p_catatan: v.catatan }));
   });
 
   app.get('/api/pengguna', async (req, res) => {

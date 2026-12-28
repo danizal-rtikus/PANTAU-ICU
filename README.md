@@ -2,7 +2,7 @@
 
 Dashboard pemantauan pasien ICU: observasi, tren, foto ventilator, dan ringkasan ronde.
 
-**Status: Fase 2, akun dan hak akses. Hanya untuk data fiktif.** Jangan memasukkan data pasien asli ke kode, issue, database, atau folder repo ini.
+**Status: Fase 3, peta bed dan pasien. Hanya untuk data fiktif.** Jangan memasukkan data pasien asli ke kode, issue, database, atau folder repo ini.
 
 ## Teknologi
 
@@ -43,6 +43,15 @@ Aturan sesi: keluar otomatis setelah 15 menit tanpa aktivitas, dan masuk ulang s
 Verifikasi dua langkah (MFA) dimatikan selama prototipe. **Wajib dinyalakan sebelum data pasien asli masuk**, lewat SQL Editor: `select privat.atur_mfa(true);`
 
 Setelah MFA menyala, bila ponsel autentikator hilang, admin Supabase menghapus faktor MFA pengguna itu, lalu pengguna memasang ulang saat masuk.
+
+## Bed dan pasien
+
+- Migrasi `0004` menyiapkan bed 01 sampai 10 di unit ICU Dewasa.
+- Isi pasien fiktif lewat SQL Editor: `select privat.isi_contoh();` Aman dijalankan lebih dari sekali.
+- Selama `mode_uji` di `privat.pengaturan` menyala, database hanya menerima nomor RM berawalan `UJI-`. Dimatikan di Fase 8 setelah izin rumah sakit lengkap.
+- Database menjaga satu bed satu pasien, juga saat dua komputer menyimpan bersamaan.
+- Perubahan dikirim ke komputer lain lewat Supabase Realtime tanpa isi klinis. Bila sinyal itu tidak tersambung, aplikasi memeriksa nomor versi unit tiap 3 detik.
+- Koreksi data pasien wajib beralasan, dan nilai lamanya tersimpan. Log audit hanya memuat nama kolom, bukan isinya.
 
 ## Susunan folder
 

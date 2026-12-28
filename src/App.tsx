@@ -1,27 +1,33 @@
-import { useCallback, type ReactNode } from 'react';
-import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router';
+import { useCallback, useState, type ReactNode } from 'react';
+import { Navigate, NavLink, Route, Routes, useLocation, useMatch } from 'react-router';
+import type { Bed } from '../shared/pasien';
 import { MENU, menuUntuk, PERAN, type Peran } from '../shared/peran';
 import { pesanGalat } from './api';
+import { teksJam } from './format';
+import { Ikon } from './Ikon';
 import { JagaDiam } from './JagaDiam';
 import { HalamanLog } from './pages/HalamanLog';
 import { HalamanMasuk } from './pages/HalamanMasuk';
 import { HalamanMenyusul } from './pages/HalamanMenyusul';
+import { HalamanPasien } from './pages/HalamanPasien';
 import { HalamanPengguna } from './pages/HalamanPengguna';
 import { HalamanPetaUnit } from './pages/HalamanPetaUnit';
 import { HalamanStatus } from './pages/HalamanStatus';
 import { HalamanVerifikasi } from './pages/HalamanVerifikasi';
+import { usePantauUnit } from './pantauUnit';
 import { useSesi } from './sesi';
 
-function Kerangka({ menu, akun, children }: { menu?: ReactNode; akun?: ReactNode; children: ReactNode }) {
+const PITA = 'Prototipe Fase 3. Jangan memasukkan data pasien asli.';
+const Logo = () => (
+  <div className="merek"><img src="/favicon.svg" alt="" width="26" height="26" />PANTAU ICU</div>
+);
+
+// Kerangka sebelum masuk: tanpa menu samping.
+function Kerangka({ menu, children }: { menu?: ReactNode; children: ReactNode }) {
   return (
     <>
       <a className="lompat" href="#isi">Langsung ke isi</a>
-      <header className="kepala">
-        <div className="merek">PANTAU ICU</div>
-        {menu && <nav aria-label="Menu utama">{menu}</nav>}
-        {akun}
-      </header>
-      <p className="pita">Prototipe Fase 2. Jangan memasukkan data pasien asli.</p>
+      <header className="atas"><Logo />{menu && <nav aria-label="Menu utama">{menu}</nav>}<p className="pil">{PITA}</p></header>
       <main id="isi" tabIndex={-1}>{children}</main>
     </>
   );
@@ -62,6 +68,7 @@ export function App() {
 
 function Dalam({ peran }: { peran: Peran }) {
   const { saya, keluar } = useSesi();
+  const { pathname } = useLocation();
   const menu = menuUntuk(peran);
   const awal = menu[0]!.ke;
   const habis = useCallback(() => void keluar('keluar_otomatis'), [keluar]);
@@ -70,30 +77,78 @@ function Dalam({ peran }: { peran: Peran }) {
       <Pesan judul="Tidak ada akses"><p>Peran {PERAN[peran]} tidak memakai halaman ini.</p></Pesan>
     );
 
-  return (
-    <Kerangka
-      menu={<>{menu.map((m) => <NavLink key={m.ke} to={m.ke}>{m.label}</NavLink>)}{peran === 'admin' && <NavLink to="/status">Status sistem</NavLink>}</>}
-      akun={
-        <div className="akun">
-          <span>{saya?.nama || saya?.email}<span className="bantuan">{PERAN[peran]}</span></span>
-          <button type="button" className="sekunder" onClick={() => void keluar()}>Keluar</button>
-        </div>
-      }
-    >
+  const klinis = MENU[0]!.peran.includes(peran);
+  const dariAlamat = useMatch('/peta-unit/:id')?.params.id;
+  const [terakhir, setTerakhir] = useState(dariAlamat);
+  if (dariAlamat && dariAlamat !== terakhir) setTerakhir(dariAlamat);
+  const pantau = usePantauUnit(klinis ? (dariAlamat ?? terakhir ?? saya?.unit[0]?.id) : undefined);
+
+  const rute = (
+    <>
+      {pantau.terputus && (
+        <p role="alert" className="putus">Koneksi terputus. Data yang tampil adalah data pukul {teksJam(pantau.sinkron)} dan mungkin sudah berubah.</p>
+      )}
       <Routes>
         <Route index element={<Navigate to={awal} replace />} />
         <Route path="status" element={<HalamanStatus />} />
-        <Route path="peta-unit/:id?" element={jaga('/peta-unit', <HalamanPetaUnit />)} />
+        <Route path="peta-unit/:id?" element={jaga('/peta-unit', <HalamanPetaUnit pantau={pantau} />)} />
+        <Route path="pasien/:id" element={jaga('/peta-unit', <HalamanPasien pantau={pantau} />)} />
         <Route path="observasi" element={jaga('/observasi', <HalamanMenyusul judul="Observasi" fase={4} isi="Input per jam, grafik hemodinamik, dan balans cairan" />)} />
         <Route path="foto-ventilator" element={jaga('/foto-ventilator', <HalamanMenyusul judul="Foto ventilator" fase={6} isi="Pembacaan foto oleh AI dengan konfirmasi perawat" />)} />
         <Route path="ringkasan-ronde" element={jaga('/ringkasan-ronde', <HalamanMenyusul judul="Ringkasan ronde" fase={5} isi="Ringkasan satu halaman per pasien" />)} />
         <Route path="mutu" element={jaga('/mutu', <HalamanMenyusul judul="Mutu unit" fase={10} isi="CLABSI, pemakaian antibiotik, dan lama rawat" />)} />
         <Route path="pengguna" element={jaga('/pengguna', <HalamanPengguna />)} />
         <Route path="log-audit" element={jaga('/log-audit', <HalamanLog />)} />
-        <Route path="*" element={<Pesan judul="Halaman tidak ditemukan"><p>Pilih salah satu menu di atas.</p></Pesan>} />
+        <Route path="*" element={<Pesan judul="Halaman tidak ditemukan"><p>Pilih salah satu menu.</p></Pesan>} />
       </Routes>
-      {/* Layar dinding tidak punya pengguna yang menyentuhnya, tetapi tetap dibatasi 12 jam oleh server. */}
-      {peran !== 'layar' && <JagaDiam habis={habis} />}
-    </Kerangka>
+    </>
+  );
+  const tombolKeluar = <button type="button" className="sekunder netral" onClick={() => void keluar()}>Keluar</button>;
+  const sinkron = !!pantau.data && !pantau.terputus && <span className="bantuan">Tersinkron {teksJam(pantau.sinkron)}</span>;
+
+  // Layar dinding memakai seluruh lebar untuk peta dan tidak keluar otomatis, tetapi tetap dibatasi 12 jam oleh server.
+  if (peran === 'layar')
+    return (
+      <div className="layar">
+        <header className="atas"><Logo />{sinkron}<p className="pil">{PITA}</p>{tombolKeluar}</header>
+        <main id="isi" tabIndex={-1}>{rute}</main>
+      </div>
+    );
+  const halaman = pathname.startsWith('/pasien/') ? 'Data pasien' : pathname === '/status' ? 'Status sistem' : MENU.find((m) => pathname.startsWith(m.ke))?.label;
+  return (
+    <div className="rangka">
+      <a className="lompat" href="#isi">Langsung ke isi</a>
+      <aside>
+        <Logo />
+        <nav aria-label="Menu utama" className="menu">
+          {menu.map((m) => <NavLink key={m.ke} to={m.ke}><Ikon nama={m.ikon} />{m.label}</NavLink>)}
+          {peran === 'admin' && <NavLink to="/status"><Ikon nama="status" />Status sistem</NavLink>}
+        </nav>
+        {pantau.data && <DaftarPasien bed={pantau.data.bed} />}
+        <div className="akun"><span>{saya?.nama || saya?.email}<span className="bantuan">{PERAN[peran]}</span></span>{tombolKeluar}</div>
+      </aside>
+      <div className="bidang">
+        <header className="atas"><span className="jejak">{pantau.data?.nama ?? 'PANTAU ICU'} / <b>{halaman ?? 'Tidak ditemukan'}</b></span>{sinkron}<p className="pil">{PITA}</p></header>
+        <main id="isi" tabIndex={-1}>{rute}</main>
+      </div>
+      <JagaDiam habis={habis} />
+    </div>
+  );
+}
+
+function DaftarPasien({ bed }: { bed: Bed[] }) {
+  const [cari, setCari] = useState('');
+  const kata = cari.trim().toLowerCase();
+  const isi = bed.filter((b) => b.pasien?.rawat_id);
+  const cocok = isi.filter((b) => [b.kode, b.pasien?.nama, b.pasien?.no_rm, b.pasien?.inisial].some((t) => t?.toLowerCase().includes(kata)));
+  return (
+    <div className="daftar-pasien">
+      <label className="cari"><Ikon nama="cari" /><input type="search" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Cari pasien atau bed" aria-label="Cari pasien atau bed" autoComplete="off" /></label>
+      <nav aria-label="Pasien dirawat" className="menu">
+        <p className="bantuan">Pasien dirawat, {isi.length} dari {bed.length} bed</p>
+        {cocok.map((b) => <NavLink key={b.id} to={`/pasien/${b.pasien!.rawat_id}`}><b>{b.kode}</b>{b.pasien!.inisial}</NavLink>)}
+        {!!kata && !cocok.length && <p role="status" className="bantuan">Tidak ada yang cocok</p>}
+      </nav>
+    </div>
   );
 }

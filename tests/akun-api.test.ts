@@ -20,7 +20,7 @@ describe('API akun', () => {
     const f = tiruan(200, { kode: 'ICU' });
     await request(app(f)).get(`/api/unit/${ID}`).set('authorization', `Bearer ${TOKEN}`).expect(200, { kode: 'ICU' });
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe('https://contoh.supabase.co/rest/v1/rpc/buka_unit');
+    expect(url).toBe('https://contoh.supabase.co/rest/v1/rpc/peta_unit');
     expect(init.headers).toMatchObject({ apikey: env.kunci, authorization: `Bearer ${TOKEN}` });
     expect(JSON.parse(String(init.body))).toEqual({ p_unit: ID });
   });

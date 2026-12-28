@@ -32,7 +32,7 @@ export async function panggilFungsi(
   if (res.ok) return isi;
   if (res.status === 401) throw new GalatApi(401, 'Sesi berakhir. Silakan masuk lagi.');
   if (res.status === 403) throw new GalatApi(403, 'Anda tidak punya akses ke bagian ini.');
-  if (isi?.code === 'PGRST202') throw new GalatApi(503, 'Migrasi database 0002 belum dijalankan.');
+  if (isi?.code === 'PGRST202') throw new GalatApi(503, 'Migrasi database belum lengkap. Jalankan berkas terbaru di supabase/migrations.');
   // P0001 adalah pesan yang sengaja ditulis di fungsi database, aman ditampilkan.
   if (isi?.code === 'P0001' && isi.message) throw new GalatApi(400, isi.message);
   throw new GalatApi(500, 'Terjadi kesalahan di server.');

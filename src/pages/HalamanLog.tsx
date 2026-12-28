@@ -3,10 +3,11 @@ import { z } from 'zod';
 import { barisLog, type BarisLog } from '../../shared/akun';
 import { PERAN, type Peran } from '../../shared/peran';
 import { ambil, pesanGalat } from '../api';
+import { KOLOM_PASIEN } from '../format';
 
 const TINDAKAN: Record<BarisLog['tindakan'], string> = { masuk: 'Masuk', keluar: 'Keluar', lihat: 'Melihat', ubah: 'Mengubah', ditolak: 'Ditolak' };
-const OBJEK: Record<string, string> = { sesi: 'Sesi', unit: 'Unit', pengguna: 'Pengguna', daftar_pengguna: 'Daftar pengguna', log_audit: 'Log audit', pengaturan: 'Pengaturan' };
-const KOLOM: Record<string, string> = { nama: 'Nama', peran: 'Peran', aktif: 'Aktif', unit: 'Unit' };
+const OBJEK: Record<string, string> = { sesi: 'Sesi', unit: 'Unit', pengguna: 'Pengguna', daftar_pengguna: 'Daftar pengguna', log_audit: 'Log audit', pengaturan: 'Pengaturan', pasien: 'Pasien', bed: 'Bed', pasien_keluar: 'Pasien keluar' };
+const KOLOM: Record<string, string> = { ...KOLOM_PASIEN, peran: 'Peran', aktif: 'Aktif', unit: 'Unit' };
 
 const teks = (v: unknown): string =>
   v === null || v === '' || (Array.isArray(v) && !v.length) ? 'kosong'
@@ -15,12 +16,12 @@ const teks = (v: unknown): string =>
   : PERAN[v as Peran] ?? String(v);
 
 export function ringkas(b: BarisLog): string[] {
-  const { sebelum, sesudah, sebab, keterangan } = b.rincian as { sebelum?: Record<string, unknown>; sesudah?: Record<string, unknown>; sebab?: string; keterangan?: string };
+  const { sebelum, sesudah, sebab, keterangan, kolom } = b.rincian as { kolom?: string[]; sebelum?: Record<string, unknown>; sesudah?: Record<string, unknown>; sebab?: string; keterangan?: string };
   if (sebelum && sesudah)
     return Object.keys(sesudah)
       .filter((k) => JSON.stringify(sebelum[k]) !== JSON.stringify(sesudah[k]))
       .map((k) => `${KOLOM[k] ?? k}: ${teks(sebelum[k])} menjadi ${teks(sesudah[k])}`);
-  return [sebab, keterangan].filter((x): x is string => !!x);
+  return [sebab, keterangan, kolom?.map((k) => KOLOM[k] ?? k).join(', ')].filter((x): x is string => !!x);
 }
 
 const waktu = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'medium', timeZone: 'Asia/Jakarta' });
