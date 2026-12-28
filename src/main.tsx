@@ -8,14 +8,22 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { App } from './App';
+import { GalatPermintaan } from './api';
+import { PenyediaSesi } from './sesi';
 
-const klien = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } });
+const klien = new QueryClient({ defaultOptions: { queries: {
+      staleTime: 30_000,
+      // Penolakan 4xx tidak diulang supaya tidak tercatat berkali-kali di log audit.
+      retry: (n, e) => n < 1 && !(e instanceof GalatPermintaan && e.status >= 400 && e.status < 500),
+    } } });
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={klien}>
       <BrowserRouter>
-        <App />
+        <PenyediaSesi>
+          <App />
+        </PenyediaSesi>
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,

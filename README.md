@@ -2,7 +2,7 @@
 
 Dashboard pemantauan pasien ICU: observasi, tren, foto ventilator, dan ringkasan ronde.
 
-**Status: Fase 1, fondasi. Hanya untuk data fiktif.** Jangan memasukkan data pasien asli ke kode, issue, database, atau folder repo ini.
+**Status: Fase 2, akun dan hak akses. Hanya untuk data fiktif.** Jangan memasukkan data pasien asli ke kode, issue, database, atau folder repo ini.
 
 ## Teknologi
 
@@ -18,7 +18,7 @@ Perlu Node.js 22.
 
 1. `npm install`
 2. Salin `.env.example` menjadi `.env.local`, lalu isi alamat dan kunci publishable Supabase.
-3. Jalankan isi `supabase/migrations/0001_cek_koneksi.sql` di SQL Editor Supabase.
+3. Jalankan berkas di `supabase/migrations` secara berurutan di SQL Editor Supabase, masing-masing satu kali.
 4. `npm run dev`, lalu buka http://localhost:5173
 
 ## Pemeriksaan
@@ -29,7 +29,18 @@ Perlu Node.js 22.
 
 - Kunci publishable boleh dikenal publik, tetapi tetap diatur lewat variabel lingkungan.
 - Kunci `sb_secret_`, `service_role`, dan kunci AI tidak pernah masuk repo atau kode browser.
-- Setiap tabel baru wajib mengaktifkan Row Level Security.
+- Tabel dibuat di skema `privat` dengan Row Level Security aktif. Aplikasi hanya memanggil fungsi di skema `public`.
+
+## Akun dan hak akses
+
+1. Matikan pendaftaran mandiri di Supabase: Authentication, Sign In / Providers, Allow new users to sign up.
+2. Buat akun di Authentication, Users, Add user. Akun baru selalu tidak aktif.
+3. Jadikan akun pertama sebagai admin lewat SQL Editor: `select privat.jadikan_admin('email@contoh.id');`
+4. Admin mengatur nama, peran, unit, dan status akun lain dari menu Pengguna.
+
+Aturan sesi: verifikasi dua langkah wajib, keluar otomatis setelah 15 menit tanpa aktivitas, dan masuk ulang setiap 12 jam. Batas 12 jam diperiksa di database.
+
+Bila ponsel autentikator hilang, admin Supabase menghapus faktor MFA pengguna itu, lalu pengguna memasang ulang saat masuk.
 
 ## Susunan folder
 
