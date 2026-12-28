@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.vercel/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+
+# Jangan pernah menyimpan data pasien di repo
+data-pasien/
+foto/
+*.xlsx
+*.xls
+*.csv
+*.pdf
+*.jpg
+*.jpeg
+*.heic
+*.docx
