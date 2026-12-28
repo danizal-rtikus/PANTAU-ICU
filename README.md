@@ -2,7 +2,7 @@
 
 Dashboard pemantauan pasien ICU: observasi, tren, foto ventilator, dan ringkasan ronde.
 
-**Status: Fase 3, peta bed dan pasien. Hanya untuk data fiktif.** Jangan memasukkan data pasien asli ke kode, issue, database, atau folder repo ini.
+**Status: Fase 4, observasi per jam dan cairan. Hanya untuk data fiktif.** Jangan memasukkan data pasien asli ke kode, issue, database, atau folder repo ini.
 
 ## Teknologi
 
@@ -52,6 +52,14 @@ Setelah MFA menyala, bila ponsel autentikator hilang, admin Supabase menghapus f
 - Database menjaga satu bed satu pasien, juga saat dua komputer menyimpan bersamaan.
 - Perubahan dikirim ke komputer lain lewat Supabase Realtime tanpa isi klinis. Bila sinyal itu tidak tersambung, aplikasi memeriksa nomor versi unit tiap 3 detik.
 - Koreksi data pasien wajib beralasan, dan nilai lamanya tersimpan. Log audit hanya memuat nama kolom, bukan isinya.
+
+## Observasi dan cairan
+
+- Hari pencatatan mulai pukul 06.00. Balans 4 jam, shift 8 jam (06, 14, 22), dan 24 jam dihitung dari situ. Mengubahnya: `update privat.pengaturan set jam_mulai_hari = 7;`
+- Batas tiap parameter ada di tabel `privat.parameter`. `min` dan `maks` menolak nilai mustahil. `wajar_min` dan `wajar_maks` hanya meminta konfirmasi salah ketik, bukan ambang peringatan klinis.
+- MAP dihitung dari (sistol + 2 x diastol) / 3.
+- Mengubah nilai yang sudah tersimpan wajib beralasan, dan nilai lamanya disimpan di `privat.riwayat_observasi`.
+- Observasi fiktif untuk pasien contoh: `select privat.isi_contoh_observasi();`
 
 ## Tema tampilan
 

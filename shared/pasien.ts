@@ -30,6 +30,7 @@ export const pasienDiBed = z.object({
   dpjp: z.string().optional(),
   alergi: z.string().nullish(),
   masuk: z.string().optional(),
+  vital: z.object({ jam: z.string(), map: z.number().nullable(), hr: z.number().nullable(), spo2: z.number().nullable(), rr: z.number().nullable() }).nullish(),
 });
 export const bed = z.object({ id: z.uuid(), kode: z.string(), status: statusBed, pasien: pasienDiBed.nullable() });
 export const petaUnit = z.object({

@@ -181,3 +181,68 @@ a.bed-nama:focus-visible { outline: none; }
   .daftar-pasien .menu p { flex-basis: 100%; }
 }
 @media (max-width: 600px) { main { padding: 16px; } .atas { padding-inline: 16px; } }
+
+/* Fase 4 */
+.tombol { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 8px; background: var(--aksen); color: var(--di-aksen); font-weight: 600; text-decoration: none; }
+.rapat-bawah { margin-bottom: 0; }
+.hari { align-self: center; min-width: 150px; text-align: center; font-weight: 600; }
+.hari .bantuan { display: block; font-weight: 400; }
+.vital { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 6px 0 0; }
+.vital div { padding: 5px 6px; border-radius: 6px; background: var(--latar); }
+.vital dt { flex: none; color: var(--teks-redup); font-size: 12px; font-weight: 400; }
+.vital dd { display: block; font-size: 18px; font-weight: 600; line-height: 1.25; }
+.vital.usang dd { color: var(--teks-redup); font-weight: 400; }
+.tanda-usang { font-size: 13px; font-weight: 600; }
+.layar .vital dt { font-size: 15px; } .layar .vital dd { font-size: 28px; }
+.grafik h2 { margin: 0 0 3px; }
+.grafik .berjajar { align-items: center; }
+.segmen { display: flex; gap: 6px; }
+.segmen button { margin: 0; }
+.gulir-grafik { margin-top: 8px; overflow-x: auto; }
+.grafik svg { display: block; width: 100%; min-width: 680px; font-size: 13px; fill: var(--teks-redup); }
+.grafik .g-judul { font-size: 14px; font-weight: 600; fill: var(--teks); }
+.g-garis { stroke: var(--garis); stroke-width: 1; }
+.g-pita { fill: light-dark(#dce9ed, #20343c); }
+.g-tepi { fill: none; stroke: light-dark(#5f8799, #6f9db0); stroke-width: 1.5; stroke-linejoin: round; }
+.g-map { fill: none; stroke: var(--aksen); stroke-width: 3; stroke-linejoin: round; }
+.g-hr { fill: none; stroke: light-dark(#9a4a00, #f0a35c); stroke-width: 2.5; stroke-linejoin: round; }
+.g-acuan { stroke: var(--teks-redup); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.g-tunjuk { stroke: var(--teks); stroke-opacity: 0.45; }
+.g-titik-map { fill: var(--aksen); stroke: var(--permukaan); stroke-width: 2; }
+.g-titik-hr { fill: light-dark(#9a4a00, #f0a35c); stroke: var(--permukaan); stroke-width: 2; }
+.grafik .g-label-map { fill: var(--aksen); font-weight: 700; }
+.grafik .g-label-hr { fill: light-dark(#9a4a00, #f0a35c); font-weight: 700; }
+.form-jam { margin-top: 16px; gap: 22px; }
+.form-jam legend, summary { margin-bottom: 12px; font-size: 15px; font-weight: 600; }
+.form-jam details { padding-top: 14px; border-top: 1px solid var(--garis); }
+summary { min-height: 32px; cursor: pointer; }
+.petak { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px 14px; }
+.isian { position: relative; min-width: 0; }
+.isian input, .isian select { font-weight: 600; }
+.isian .terisi { background: var(--pilih); }
+.isian [aria-invalid='true'] { border-color: var(--masalah); box-shadow: inset 0 0 0 1px var(--masalah); }
+.isian > span { display: block; min-height: 20px; margin-top: 3px; }
+.satuan { color: var(--teks-redup); font-size: 13px; font-weight: 400; }
+.kecil { font-size: 13px; }
+.galat.kecil { color: var(--masalah); }
+button.tautan { min-height: 28px; margin: 0; padding: 0; background: none; color: var(--aksen); font-size: 13px; text-decoration: underline; }
+.form-jam fieldset > button { margin-top: 10px; }
+.kartu .hasil { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; margin-top: 12px; padding: 11px 14px; border-radius: 8px; background: var(--latar); }
+.pilih-jam { display: flex; align-items: center; gap: 10px; }
+.pilih-jam select { width: auto; min-height: 42px; }
+.status-form { align-self: center; font-weight: 500; }
+.kartu .besar { font-size: 28px; font-weight: 600; }
+table.angka { min-width: 440px; }
+.angka td, .angka thead th:not(:first-child) { text-align: right; }
+.angka th, .angka td { padding: 9px 0 9px 12px; }
+.angka th:first-child { padding-left: 0; font-weight: 500; }
+.angka .jumlah > * { border-bottom-color: var(--garis-isian); font-weight: 600; }
+.lembar { position: relative; }
+.lembar th, .lembar td { min-width: 46px; padding: 7px 6px; text-align: right; white-space: nowrap; font-size: 14px; }
+.lembar th:first-child { position: sticky; left: 0; z-index: 1; min-width: 190px; padding-left: 0; background: var(--permukaan); text-align: left; font-weight: 500; }
+.lembar .grup { padding-top: 16px; font-weight: 600; }
+.lembar .aktif { background: var(--pilih); }
+.lembar thead button { min-width: 32px; font-size: 14px; }
+.tumpuk, .kolom { min-width: 0; }
+.tumpuk { grid-template-columns: minmax(0, 1fr); }
+.kolom > * { min-width: 0; }

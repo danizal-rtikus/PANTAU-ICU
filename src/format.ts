@@ -7,6 +7,16 @@ export const teksWaktu = (v: string) => penuh.format(new Date(v));
 export const teksTanggal = (v: string) => tanggal.format(new Date(`${v}T00:00:00Z`));
 export const teksJam = (v: number) => jam.format(new Date(v));
 
+const jamSaja = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: zona });
+export const teksPukul = (v: number | string) => jamSaja.format(new Date(v));
+export const teksAngka = (v: number) => v.toLocaleString('id-ID');
+export const teksTanda = (v: number) => (v > 0 ? '+' : v < 0 ? '−' : '') + teksAngka(Math.abs(v));
+export function geserHari(hari: string, n: number): string {
+  const d = new Date(`${hari}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
 // Kolom waktu selalu WIB, apa pun zona waktu komputernya.
 export const keIsian = (v: string | Date) => new Date(v).toLocaleString('sv-SE', { timeZone: zona }).slice(0, 16).replace(' ', 'T');
 // Bila isian tidak diubah, kirim nilai aslinya supaya detiknya tidak hilang.

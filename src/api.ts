@@ -33,8 +33,9 @@ export async function ambil<T>(jalur: string, skema: z.ZodType<T, unknown>, sign
   return skema.parse(await (await kirim(jalur, signal ? { signal } : {})).json());
 }
 
-export async function simpan(jalur: string, metode: 'POST' | 'PUT', isi: unknown): Promise<void> {
-  await kirim(jalur, { method: metode, body: JSON.stringify(isi) });
+export async function simpan(jalur: string, metode: 'POST' | 'PUT', isi: unknown): Promise<unknown> {
+  const res = await kirim(jalur, { method: metode, body: JSON.stringify(isi) });
+  return res.status === 204 ? null : res.json();
 }
 
 export const pesanGalat = (e: unknown) => (e instanceof GalatPermintaan ? e.message : 'Terjadi kesalahan. Coba lagi.');

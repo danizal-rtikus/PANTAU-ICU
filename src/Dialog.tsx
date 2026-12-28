@@ -6,6 +6,8 @@ export function Dialog({ judul, tutup, children }: { judul: string; tutup: () =>
   useEffect(() => {
     const d = ref.current;
     if (d && !d.open) d.showModal();
+    // showModal memilih tombol pertama. Dialog yang perlu tombol aman lebih dulu menandainya dengan data-fokus.
+    d?.querySelector<HTMLElement>('[data-fokus]')?.focus();
     return () => d?.close();
   }, []);
   return (

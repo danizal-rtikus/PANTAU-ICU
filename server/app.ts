@@ -1,12 +1,13 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { kejadianSesi, ubahPengguna } from '../shared/akun.js';
+import { hariObservasi, simpanObservasi, tambahCairan } from '../shared/observasi.js';
 import { isianPasien, keluarPasien, koreksiPasien, pindahBed, ubahBed } from '../shared/pasien.js';
 import type { StatusSistem } from '../shared/status.js';
 import { periksaSupabase, type Lingkungan } from './periksa.js';
 import { GalatApi, panggilFungsi } from './rpc.js';
 
-export const VERSI = '0.3.1';
+export const VERSI = '0.4.0';
 
 function baca<T>(skema: z.ZodType<T>, nilai: unknown): T {
   const hasil = skema.safeParse(nilai);
@@ -89,6 +90,26 @@ export function buatApp(env: Lingkungan, ambil: typeof fetch = fetch) {
     const id = idValid(req);
     const v = baca(keluarPasien, req.body);
     res.json(await berizin(req, 'keluarkan_pasien', { p_rawat: id, p_cara: v.cara, p_waktu: v.waktu, p_catatan: v.catatan }));
+  });
+
+  app.get('/api/rawat/:id/observasi', async (req, res) => {
+    const id = idValid(req);
+    const hari = req.query.hari === undefined ? null : baca(hariObservasi, req.query.hari);
+    res.json(await berizin(req, 'observasi_pasien', { p_rawat: id, p_hari: hari }));
+  });
+  app.put('/api/rawat/:id/observasi', async (req, res) => {
+    const id = idValid(req);
+    const v = baca(simpanObservasi, req.body);
+    res.json(await berizin(req, 'simpan_observasi', { p_rawat: id, p_jam: v.jam, p_nilai: v.nilai, p_sebelum: v.sebelum, p_alasan: v.alasan, p_yakin: v.yakin }));
+  });
+  app.post('/api/rawat/:id/cairan', async (req, res) => {
+    const id = idValid(req);
+    const v = baca(tambahCairan, req.body);
+    res.status(201).json(await berizin(req, 'tambah_cairan', { p_rawat: id, p_jenis: v.jenis, p_nama: v.nama }));
+  });
+  app.put('/api/cairan/:id/henti', async (req, res) => {
+    const id = baca(z.coerce.number('Alamat tidak valid.').int().positive().max(1e15), req.params.id);
+    res.json(await berizin(req, 'henti_cairan', { p_jalur: id }));
   });
 
   app.get('/api/pengguna', async (req, res) => {

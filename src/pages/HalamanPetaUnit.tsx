@@ -4,7 +4,7 @@ import { Link, Navigate, NavLink, useParams } from 'react-router';
 import { CARA_KELUAR, daftarKeluar, STATUS_BED, type Bed } from '../../shared/pasien';
 import { ambil, pesanGalat } from '../api';
 import { DialogStatusBed, DialogTerima } from '../DialogPasien';
-import { teksWaktu } from '../format';
+import { teksPukul, teksWaktu } from '../format';
 import type { PantauUnit } from '../pantauUnit';
 import { useSesi } from '../sesi';
 
@@ -71,6 +71,7 @@ export function KartuBed({ b, bolehUbah, terima, status }: { b: Bed; bolehUbah: 
       <div className="bed-atas"><h2>Bed {b.kode}</h2><span className="pil">Hari ke-{p.hari_ke}</span></div>
       {p.rawat_id ? <Link className="bed-nama" to={`/pasien/${p.rawat_id}`}>{sapaan}{p.inisial}, {p.umur} th</Link> : <span className="bed-nama">{p.inisial}</span>}
       {p.diagnosis && <p className="bantuan">{p.diagnosis}</p>}
+      <VitalBed v={p.vital ?? null} />
       {p.rawat_id && (
         <div className="bed-kaki">
           <span>{p.no_rm}</span>
@@ -78,6 +79,21 @@ export function KartuBed({ b, bolehUbah, terima, status }: { b: Bed; bolehUbah: 
         </div>
       )}
     </li>
+  );
+}
+
+// Observasi dijadwalkan per jam. Lebih dari 2 jam tanpa data baru ditandai supaya angka lama tidak dikira angka sekarang.
+export const BATAS_USANG_MS = 2 * 3_600_000;
+function VitalBed({ v }: { v: NonNullable<Bed['pasien']>['vital'] | null }) {
+  if (!v) return <p className="bantuan">Belum ada observasi</p>;
+  const usang = Date.now() - Date.parse(v.jam) > BATAS_USANG_MS;
+  return (
+    <>
+      <dl className={`vital ${usang ? 'usang' : ''}`}>
+        {([['MAP', v.map], ['HR', v.hr], ['SpO₂', v.spo2], ['RR', v.rr]] as const).map(([k, n]) => <div key={k}><dt>{k}</dt><dd>{n ?? '–'}</dd></div>)}
+      </dl>
+      <p className={usang ? 'tanda-usang' : 'bantuan'}>{usang ? 'Data usang, terakhir' : 'Pukul'} {usang ? teksWaktu(v.jam) : teksPukul(v.jam)}</p>
+    </>
   );
 }
 
