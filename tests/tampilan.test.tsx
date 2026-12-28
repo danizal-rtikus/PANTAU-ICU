@@ -5,6 +5,7 @@ import type { BarisLog } from '../shared/akun';
 import { menuUntuk } from '../shared/peran';
 import { BATAS_DIAM_MS, JagaDiam } from '../src/JagaDiam';
 import { ringkas } from '../src/pages/HalamanLog';
+import { pesanVerifikasi } from '../src/pages/HalamanVerifikasi';
 import { bacaAal } from '../src/sesi';
 
 beforeAll(() => {
@@ -49,4 +50,11 @@ describe('keluar otomatis', () => {
     act(() => { vi.advanceTimersByTime(BATAS_DIAM_MS / 2 + 60_000); });
     expect(habis).not.toHaveBeenCalled();
   });
+});
+
+it('membedakan penyebab verifikasi gagal', () => {
+  expect(pesanVerifikasi({ status: 422, code: 'mfa_verification_failed' }, true)).toMatch(/baru dipindai/);
+  expect(pesanVerifikasi({ status: 422, code: 'mfa_verification_failed' }, false)).toMatch(/kode terbaru/);
+  expect(pesanVerifikasi({ status: 404, code: 'mfa_factor_not_found' }, true)).toMatch(/Muat ulang/);
+  expect(pesanVerifikasi({ status: 429 }, true)).toMatch(/Terlalu banyak/);
 });

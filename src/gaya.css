@@ -109,3 +109,4 @@ dialog {
 dialog::backdrop { background: rgb(8 18 23 / 0.6); }
 dialog h2 { margin: 0 0 16px; font-size: 20px; }
 dialog p { margin: 0; }
+.kartu .petunjuk { margin-top: 10px; color: var(--teks-redup); font-size: 15px; }

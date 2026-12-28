@@ -17,6 +17,16 @@ async function siapkan(): Promise<Faktor> {
   return { id: d.data.id, baru: { qr: d.data.totp.qr_code, rahasia: d.data.totp.secret } };
 }
 
+export function pesanVerifikasi(e: { status?: number | undefined; code?: string | undefined }, baru: boolean): string {
+  if (e.status === 429) return 'Terlalu banyak percobaan. Tunggu beberapa menit.';
+  if (e.code === 'mfa_verification_failed')
+    return baru
+      ? 'Kode tidak cocok. Pastikan kode berasal dari entri PANTAU ICU yang baru dipindai, dan jam ponsel diatur otomatis.'
+      : 'Kode salah atau sudah berganti. Masukkan kode terbaru.';
+  if (e.code === 'mfa_factor_not_found') return 'Kode QR ini sudah tidak berlaku. Muat ulang halaman, lalu pindai kode yang baru.';
+  return 'Verifikasi belum berhasil. Periksa koneksi, lalu coba lagi.';
+}
+
 export function HalamanVerifikasi() {
   const { keluar } = useSesi();
   const [galat, setGalat] = useState('');
@@ -32,7 +42,7 @@ export function HalamanVerifikasi() {
     setGalat('');
     const { error } = await supabase!.auth.mfa.challengeAndVerify({ factorId: faktor.data.id, code: kode });
     if (error) {
-      setGalat(error.status === 429 ? 'Terlalu banyak percobaan. Tunggu beberapa menit.' : 'Kode salah atau sudah berganti. Masukkan kode terbaru.');
+      setGalat(pesanVerifikasi(error, !!faktor.data.baru));
       form.reset();
       setSibuk(false);
     }
@@ -52,6 +62,7 @@ export function HalamanVerifikasi() {
       {baru && (
         <>
           <p>Pindai kode ini dengan aplikasi autentikator, misalnya Google Authenticator atau Microsoft Authenticator.</p>
+          <p className="petunjuk">Kode QR berganti setiap halaman dimuat ulang. Bila sudah ada entri PANTAU ICU untuk akun ini, hapus dulu. Jangan membagikan atau memotret kode ini.</p>
           <img className="qr" src={baru.qr} alt="Kode QR untuk aplikasi autentikator" width="200" height="200" />
           <p className="catatan">Tidak bisa memindai? Ketik kode ini: <code>{baru.rahasia}</code></p>
         </>

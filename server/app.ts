@@ -5,7 +5,7 @@ import type { StatusSistem } from '../shared/status.js';
 import { periksaSupabase, type Lingkungan } from './periksa.js';
 import { GalatApi, panggilFungsi } from './rpc.js';
 
-export const VERSI = '0.2.0';
+export const VERSI = '0.2.1';
 
 function baca<T>(skema: z.ZodType<T>, nilai: unknown): T {
   const hasil = skema.safeParse(nilai);
