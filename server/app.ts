@@ -1,13 +1,15 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { kejadianSesi, ubahPengguna } from '../shared/akun.js';
-import { hariObservasi, simpanObservasi, tambahCairan } from '../shared/observasi.js';
+import { sahkanAmbang } from '../shared/ambang.js';
+import { hariObservasi, simpanLab, simpanObservasi, tambahCairan } from '../shared/observasi.js';
 import { isianPasien, keluarPasien, koreksiPasien, pindahBed, ubahBed } from '../shared/pasien.js';
+import { catatRonde, selesaiTugas } from '../shared/ronde.js';
 import type { StatusSistem } from '../shared/status.js';
 import { periksaSupabase, type Lingkungan } from './periksa.js';
 import { GalatApi, panggilFungsi } from './rpc.js';
 
-export const VERSI = '0.4.0';
+export const VERSI = '0.5.0';
 
 function baca<T>(skema: z.ZodType<T>, nilai: unknown): T {
   const hasil = skema.safeParse(nilai);
@@ -107,9 +109,39 @@ export function buatApp(env: Lingkungan, ambil: typeof fetch = fetch) {
     const v = baca(tambahCairan, req.body);
     res.status(201).json(await berizin(req, 'tambah_cairan', { p_rawat: id, p_jenis: v.jenis, p_nama: v.nama }));
   });
+  const idAngka = (req: Request) => baca(z.coerce.number('Alamat tidak valid.').int().positive().max(1e15), req.params.id);
   app.put('/api/cairan/:id/henti', async (req, res) => {
-    const id = baca(z.coerce.number('Alamat tidak valid.').int().positive().max(1e15), req.params.id);
+    const id = idAngka(req);
     res.json(await berizin(req, 'henti_cairan', { p_jalur: id }));
+  });
+
+  app.get('/api/rawat/:id/lab', async (req, res) => {
+    res.json(await berizin(req, 'lab_pasien', { p_rawat: idValid(req) }));
+  });
+  app.put('/api/rawat/:id/lab', async (req, res) => {
+    const id = idValid(req);
+    const v = baca(simpanLab, req.body);
+    res.json(await berizin(req, 'simpan_lab', { p_rawat: id, p_waktu: v.waktu, p_nilai: v.nilai, p_sebelum: v.sebelum, p_alasan: v.alasan, p_yakin: v.yakin }));
+  });
+  app.get('/api/rawat/:id/ronde', async (req, res) => {
+    res.json(await berizin(req, 'ronde_pasien', { p_rawat: idValid(req) }));
+  });
+  app.post('/api/rawat/:id/ronde', async (req, res) => {
+    const id = idValid(req);
+    const v = baca(catatRonde, req.body);
+    res.status(201).json(await berizin(req, 'catat_ronde', { p_rawat: id, p_jenis: v.jenis, p_isi: v.isi, p_untuk: v.untuk }));
+  });
+  app.put('/api/tugas/:id', async (req, res) => {
+    const id = idAngka(req);
+    res.json(await berizin(req, 'selesai_tugas', { p_tugas: id, p_selesai: baca(selesaiTugas, req.body).selesai }));
+  });
+
+  app.get('/api/ambang', async (req, res) => {
+    res.json(await panggil(req, 'daftar_ambang'));
+  });
+  app.post('/api/ambang', async (req, res) => {
+    const v = baca(sahkanAmbang, req.body);
+    res.status(201).json(await berizin(req, 'sahkan_ambang', { p_versi: v.versi, p_butir: v.butir, p_pengesah: v.pengesah, p_dasar: v.dasar }, 'Hanya intensivis yang dapat mengesahkan ambang.'));
   });
 
   app.get('/api/pengguna', async (req, res) => {

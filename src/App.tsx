@@ -6,6 +6,8 @@ import { pesanGalat } from './api';
 import { teksJam } from './format';
 import { Ikon } from './Ikon';
 import { JagaDiam } from './JagaDiam';
+import { HalamanAmbang } from './pages/HalamanAmbang';
+import { HalamanLab } from './pages/HalamanLab';
 import { HalamanLog } from './pages/HalamanLog';
 import { HalamanMasuk } from './pages/HalamanMasuk';
 import { HalamanMenyusul } from './pages/HalamanMenyusul';
@@ -13,13 +15,14 @@ import { HalamanObservasi, PilihPasien } from './pages/HalamanObservasi';
 import { HalamanPasien } from './pages/HalamanPasien';
 import { HalamanPengguna } from './pages/HalamanPengguna';
 import { HalamanPetaUnit } from './pages/HalamanPetaUnit';
+import { HalamanRonde } from './pages/HalamanRonde';
 import { HalamanStatus } from './pages/HalamanStatus';
 import { HalamanVerifikasi } from './pages/HalamanVerifikasi';
 import { usePantauUnit } from './pantauUnit';
 import { useSesi } from './sesi';
 import { TombolTema } from './TombolTema';
 
-const PITA = 'Prototipe Fase 4. Jangan memasukkan data pasien asli.';
+const PITA = 'Prototipe Fase 5. Jangan memasukkan data pasien asli.';
 const Logo = () => (
   <div className="merek"><img src="/favicon.svg" alt="" width="26" height="26" />PANTAU ICU</div>
 );
@@ -98,7 +101,10 @@ function Dalam({ peran }: { peran: Peran }) {
         <Route path="observasi" element={jaga('/observasi', <PilihPasien pantau={pantau} />)} />
         <Route path="observasi/:id" element={jaga('/observasi', <HalamanObservasi />)} />
         <Route path="foto-ventilator" element={jaga('/foto-ventilator', <HalamanMenyusul judul="Foto ventilator" fase={6} isi="Pembacaan foto oleh AI dengan konfirmasi perawat" />)} />
-        <Route path="ringkasan-ronde" element={jaga('/ringkasan-ronde', <HalamanMenyusul judul="Ringkasan ronde" fase={5} isi="Ringkasan satu halaman per pasien" />)} />
+        <Route path="lab/:id" element={jaga('/ringkasan-ronde', <HalamanLab />)} />
+        <Route path="ringkasan-ronde" element={jaga('/ringkasan-ronde', <PilihPasien pantau={pantau} ke="/ringkasan-ronde" judul="Ringkasan ronde" />)} />
+        <Route path="ringkasan-ronde/:id" element={jaga('/ringkasan-ronde', <HalamanRonde pantau={pantau} />)} />
+        <Route path="ambang" element={jaga('/ambang', <HalamanAmbang />)} />
         <Route path="mutu" element={jaga('/mutu', <HalamanMenyusul judul="Mutu unit" fase={10} isi="CLABSI, pemakaian antibiotik, dan lama rawat" />)} />
         <Route path="pengguna" element={jaga('/pengguna', <HalamanPengguna />)} />
         <Route path="log-audit" element={jaga('/log-audit', <HalamanLog />)} />
@@ -117,7 +123,7 @@ function Dalam({ peran }: { peran: Peran }) {
         <main id="isi" tabIndex={-1}>{rute}</main>
       </div>
     );
-  const halaman = pathname.startsWith('/pasien/') ? 'Data pasien' : pathname === '/status' ? 'Status sistem' : MENU.find((m) => pathname.startsWith(m.ke))?.label;
+  const halaman = pathname.startsWith('/pasien/') ? 'Data pasien' : pathname.startsWith('/lab/') ? 'Laboratorium' : pathname === '/status' ? 'Status sistem' : MENU.find((m) => pathname.startsWith(m.ke))?.label;
   return (
     <div className="rangka">
       <a className="lompat" href="#isi">Langsung ke isi</a>
@@ -127,7 +133,7 @@ function Dalam({ peran }: { peran: Peran }) {
           {menu.map((m) => <NavLink key={m.ke} to={m.ke}><Ikon nama={m.ikon} />{m.label}</NavLink>)}
           {peran === 'admin' && <NavLink to="/status"><Ikon nama="status" />Status sistem</NavLink>}
         </nav>
-        {pantau.data && <DaftarPasien bed={pantau.data.bed} ke={pathname.startsWith('/observasi') ? '/observasi' : '/pasien'} />}
+        {pantau.data && <DaftarPasien bed={pantau.data.bed} ke={['/observasi', '/lab', '/ringkasan-ronde'].find((x) => pathname.startsWith(x)) ?? '/pasien'} />}
         <div className="akun"><span>{saya?.nama || saya?.email}<span className="bantuan">{PERAN[peran]}</span></span>{tombolKeluar}</div>
       </aside>
       <div className="bidang">

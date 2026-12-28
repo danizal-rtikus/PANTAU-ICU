@@ -5,7 +5,7 @@ import { buatApp } from '../server/app';
 import { JAM_MS } from '../shared/observasi';
 import { geserHari, teksTanda } from '../src/format';
 import { potong, titikGrafik } from '../src/GrafikHemodinamik';
-import { bacaIsian } from '../src/pages/HalamanObservasi';
+import { bacaIsian } from '../src/isian';
 
 const ID = '00000000-0000-4000-8000-000000000001';
 

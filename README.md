@@ -2,7 +2,7 @@
 
 Dashboard pemantauan pasien ICU: observasi, tren, foto ventilator, dan ringkasan ronde.
 
-**Status: Fase 4, observasi per jam dan cairan. Hanya untuk data fiktif.** Jangan memasukkan data pasien asli ke kode, issue, database, atau folder repo ini.
+**Status: Fase 5, lab, peringatan, dan ringkasan ronde. Hanya untuk data fiktif.** Jangan memasukkan data pasien asli ke kode, issue, database, atau folder repo ini.
 
 ## Teknologi
 
@@ -60,6 +60,14 @@ Setelah MFA menyala, bila ponsel autentikator hilang, admin Supabase menghapus f
 - MAP dihitung dari (sistol + 2 x diastol) / 3.
 - Mengubah nilai yang sudah tersimpan wajib beralasan, dan nilai lamanya disimpan di `privat.riwayat_observasi`.
 - Observasi fiktif untuk pasien contoh: `select privat.isi_contoh_observasi();`
+
+## Lab, ambang, dan ronde
+
+- Rasio P/F = PaO2 x 100 / FiO2, hanya bila keduanya dari sampel yang sama.
+- pH, PCO2, dan HCO3 diperiksa silang dengan persamaan Henderson-Hasselbalch, toleransi 0,05. Bila tidak cocok, aplikasi meminta konfirmasi.
+- Ambang disimpan berversi di `privat.ambang`. Versi 1 adalah usulan dan **belum disahkan**. Intensivis mengesahkannya dari menu Ambang, dengan nama pengesah dan dasarnya.
+- Data usang: tanda vital terakhir lebih dari 2 jam. Data belum lengkap: jam dalam 8 jam terakhir tanpa sistol, HR, RR, atau SpO2.
+- Hasil lab fiktif: `select privat.isi_contoh_lab();`
 
 ## Tema tampilan
 

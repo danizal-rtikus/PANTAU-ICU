@@ -105,7 +105,7 @@ describe('hak akses dan log', () => {
   });
   it('layar dinding menerima tanda vital tanpa identitas', async () => {
     const p = await k.sebagai<{ bed: { pasien: object }[] }>(LAYAR, 'select public.peta_unit($1) h', [k.icu]);
-    expect(Object.keys(p.bed[0]!.pasien).sort()).toEqual(['hari_ke', 'inisial', 'vital']);
+    expect(Object.keys(p.bed[0]!.pasien).sort()).toEqual(['hari_ke', 'inisial', 'lab', 'vital']);
   });
   it('log audit tidak memuat nilai klinis atau nama cairan', async () => {
     const r = await k.db.query<{ t: string }>("select string_agg(rincian::text, ' ') t from privat.log_audit where objek = 'observasi'");

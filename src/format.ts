@@ -4,12 +4,14 @@ const tanggal = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long'
 const jam = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: zona });
 
 export const teksWaktu = (v: string) => penuh.format(new Date(v));
+const pendek = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: zona });
+export const teksWaktuPendek = (v: string | number) => pendek.format(new Date(v)).replace(',', '');
 export const teksTanggal = (v: string) => tanggal.format(new Date(`${v}T00:00:00Z`));
 export const teksJam = (v: number) => jam.format(new Date(v));
 
 const jamSaja = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: zona });
 export const teksPukul = (v: number | string) => jamSaja.format(new Date(v));
-export const teksAngka = (v: number) => v.toLocaleString('id-ID');
+export const teksAngka = (v: number) => v.toLocaleString('id-ID', { maximumFractionDigits: 3 });
 export const teksTanda = (v: number) => (v > 0 ? '+' : v < 0 ? '−' : '') + teksAngka(Math.abs(v));
 export function geserHari(hari: string, n: number): string {
   const d = new Date(`${hari}T00:00:00Z`);

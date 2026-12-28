@@ -6,7 +6,7 @@ import { ambil, pesanGalat } from '../api';
 import { KOLOM_PASIEN } from '../format';
 
 const TINDAKAN: Record<BarisLog['tindakan'], string> = { masuk: 'Masuk', keluar: 'Keluar', lihat: 'Melihat', ubah: 'Mengubah', ditolak: 'Ditolak' };
-const OBJEK: Record<string, string> = { sesi: 'Sesi', unit: 'Unit', pengguna: 'Pengguna', daftar_pengguna: 'Daftar pengguna', log_audit: 'Log audit', pengaturan: 'Pengaturan', pasien: 'Pasien', bed: 'Bed', observasi: 'Observasi', pasien_keluar: 'Pasien keluar' };
+const OBJEK: Record<string, string> = { sesi: 'Sesi', unit: 'Unit', pengguna: 'Pengguna', daftar_pengguna: 'Daftar pengguna', log_audit: 'Log audit', pengaturan: 'Pengaturan', pasien: 'Pasien', bed: 'Bed', observasi: 'Observasi', lab: 'Hasil lab', ronde: 'Ronde', ambang: 'Ambang', pasien_keluar: 'Pasien keluar' };
 const KOLOM: Record<string, string> = { ...KOLOM_PASIEN, peran: 'Peran', aktif: 'Aktif', unit: 'Unit' };
 
 const teks = (v: unknown): string =>

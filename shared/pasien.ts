@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ambang } from './ambang.js';
 
 export const STATUS_BED = { siap: 'Siap dipakai', dibersihkan: 'Sedang dibersihkan', rusak: 'Tidak dapat dipakai' } as const;
 export const CARA_KELUAR = {
@@ -30,11 +31,13 @@ export const pasienDiBed = z.object({
   dpjp: z.string().optional(),
   alergi: z.string().nullish(),
   masuk: z.string().optional(),
-  vital: z.object({ jam: z.string(), map: z.number().nullable(), hr: z.number().nullable(), spo2: z.number().nullable(), rr: z.number().nullable() }).nullish(),
+  vital: z.object({ jam: z.string(), map: z.number().nullable(), hr: z.number().nullable(), spo2: z.number().nullable(), rr: z.number().nullable(),
+    sistol: z.number().nullish(), suhu: z.number().nullish() }).nullish(),
+  lab: z.record(z.string(), z.number()).optional(),
 });
 export const bed = z.object({ id: z.uuid(), kode: z.string(), status: statusBed, pasien: pasienDiBed.nullable() });
 export const petaUnit = z.object({
-  id: z.uuid(), kode: z.string(), nama: z.string(), versi: z.number(), waktu: z.string(), boleh_ubah: z.boolean(), bed: z.array(bed),
+  id: z.uuid(), kode: z.string(), nama: z.string(), versi: z.number(), ambang, waktu: z.string(), boleh_ubah: z.boolean(), bed: z.array(bed),
 });
 
 export const isianPasien = z.object({

@@ -49,7 +49,7 @@ it('memperlakukan isian waktu sebagai WIB dan menjaga detik bila tidak diubah', 
 
 describe('kartu bed', () => {
   const kartu = (b: object, bolehUbah = true) =>
-    render(<MemoryRouter><KartuBed b={{ id: ID, kode: '04', status: 'siap', pasien: null, ...b }} bolehUbah={bolehUbah} terima={() => undefined} status={() => undefined} /></MemoryRouter>);
+    render(<MemoryRouter><KartuBed b={{ id: ID, kode: '04', status: 'siap', pasien: null, ...b }} ambang={{ versi: 1, disahkan: false, pengesah: null, dasar: '', waktu: '', butir: [] }} bolehUbah={bolehUbah} terima={() => undefined} status={() => undefined} /></MemoryRouter>);
   it('menawarkan penerimaan hanya di bed siap dan untuk yang berwenang', () => {
     kartu({});
     expect(screen.getByRole('button', { name: 'Terima pasien di bed 04' })).toBeTruthy();

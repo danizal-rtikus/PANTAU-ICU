@@ -5,14 +5,11 @@ import { CARA_KELUAR, detailPasien } from '../../shared/pasien';
 import { ambil, GalatPermintaan, pesanGalat } from '../api';
 import { DialogKeluar, DialogKoreksi, DialogPindah } from '../DialogPasien';
 import { KOLOM_PASIEN, nilaiKolom, teksTanggal, teksWaktu } from '../format';
-import { MENU } from '../../shared/peran';
-import { useSesi } from '../sesi';
+import { TabPasien } from '../klinisUi';
 import type { PantauUnit } from '../pantauUnit';
 
 export function HalamanPasien({ pantau }: { pantau: PantauUnit }) {
   const { id } = useParams();
-  const peran = useSesi().saya?.peran;
-  const bolehObservasi = MENU.some((m) => m.ke === '/observasi' && peran && m.peran.includes(peran));
   const [dialog, setDialog] = useState<'pindah' | 'keluar' | 'koreksi' | null>(null);
   const q = useQuery({
     queryKey: ['rawat', id],
@@ -46,20 +43,17 @@ export function HalamanPasien({ pantau }: { pantau: PantauUnit }) {
   ];
   return (
     <>
+      <TabPasien id={d.rawat_id} />
       <div className="judul berjajar">
         <div>
-          <Link to={`/peta-unit/${d.unit_id}`}>Kembali ke peta unit</Link>
           <h1>{d.keluar ? '' : `Bed ${kode}, `}{d.nama}</h1>
           <p className="bantuan">{d.keluar ? `Sudah keluar, dirawat ${d.hari_ke} hari` : `Hari rawat ke-${d.hari_ke}`}</p>
         </div>
-        {(d.boleh_ubah || bolehObservasi) && (
+        {d.boleh_ubah && (
           <div className="aksi">
-            {bolehObservasi && <Link className="tombol" to={`/observasi/${d.rawat_id}`}>Observasi</Link>}
-            {d.boleh_ubah && <>
             {!d.keluar && <button type="button" className="sekunder netral" onClick={() => setDialog('pindah')} disabled={pantau.data?.id !== d.unit_id}>Pindah bed</button>}
             <button type="button" className="sekunder netral" onClick={() => setDialog('koreksi')}>Koreksi data</button>
             {!d.keluar && <button type="button" className="sekunder netral" onClick={() => setDialog('keluar')}>Keluarkan pasien</button>}
-            </>}
           </div>
         )}
       </div>

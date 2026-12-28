@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ambang } from './ambang.js';
 
 export const JENIS_CAIRAN = { infus: 'Infus', obat_kontinu: 'Obat kontinu', lain_masuk: 'Cairan masuk lain', lain_keluar: 'Cairan keluar lain' } as const;
 export type JenisCairan = keyof typeof JENIS_CAIRAN;
@@ -9,7 +10,7 @@ const isi = z.union([z.number(), z.string().max(60)], 'Nilai tidak valid');
 const nilai = z.record(z.string(), isi);
 
 export const parameter = z.object({
-  kode: z.string(), grup: z.enum(['vital', 'kesadaran', 'napas', 'ventilator', 'neuro', 'masuk', 'keluar']), label: z.string(), satuan: z.string(),
+  kode: z.string(), grup: z.enum(['vital', 'kesadaran', 'napas', 'ventilator', 'neuro', 'masuk', 'keluar', 'lab_agd', 'lab_darah', 'lab_kimia', 'lab_koagulasi', 'lab_lain']), label: z.string(), satuan: z.string(),
   tipe: z.enum(['angka', 'pilihan', 'teks']), min: z.number().nullable(), maks: z.number().nullable(),
   wajar_min: z.number().nullable(), wajar_maks: z.number().nullable(), desimal: z.number(), pilihan: z.array(z.string()).nullable(),
 });
@@ -18,7 +19,7 @@ export const barisJam = z.object({ jam: z.string(), nilai, diubah: z.string(), p
 export const lembarObservasi = z.object({
   rawat_id: z.uuid(), unit_id: z.uuid(), nama: z.string(), no_rm: z.string(), umur: z.number(), diagnosis: z.string(), bed: z.string(),
   masuk: z.string(), keluar: z.string().nullable(), boleh_ubah: z.boolean(), hari: z.string(), awal: z.string(), sekarang: z.string(),
-  parameter: z.array(parameter), jalur: z.array(jalur), jam: z.array(barisJam),
+  parameter: z.array(parameter), ambang, jalur: z.array(jalur), jam: z.array(barisJam),
   koreksi: z.array(z.object({
     id: z.number(), jam: z.string(), waktu: z.string(), alasan: z.string(), pelaku: z.string(),
     sebelum: z.record(z.string(), isi.nullable()), sesudah: z.record(z.string(), isi.nullable()),
@@ -32,6 +33,16 @@ export const simpanObservasi = z.object({
   yakin: z.boolean(),
 });
 export const hasilSimpan = z.object({ tersimpan: z.boolean(), perlu_yakin: z.array(z.string()) });
+export const lembarLab = z.object({
+  masuk: z.string(), keluar: z.string().nullable(), boleh_ubah: z.boolean(), parameter: z.array(parameter), ambang,
+  hasil: z.array(z.object({ waktu: z.string(), nilai, diubah: z.string(), pencatat: z.string(), periksa: z.string().nullable() })),
+  koreksi: z.array(z.object({
+    id: z.number(), sampel: z.string(), waktu: z.string(), alasan: z.string(), pelaku: z.string(),
+    sebelum: z.record(z.string(), isi.nullable()), sesudah: z.record(z.string(), isi.nullable()),
+  })),
+});
+export const simpanLab = simpanObservasi.omit({ jam: true }).extend({ waktu: z.iso.datetime({ offset: true, error: 'Waktu sampel tidak valid' }) });
+export type LembarLab = z.infer<typeof lembarLab>;
 export const tambahCairan = z.object({ jenis: jenisCairan, nama: z.string().trim().min(1, 'Nama cairan wajib diisi').max(60, 'Nama cairan terlalu panjang') });
 export const hariObservasi = z.iso.date('Tanggal tidak valid');
 

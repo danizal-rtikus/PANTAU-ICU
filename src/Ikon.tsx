@@ -9,6 +9,7 @@ const JALUR = {
   status: 'M3 4h12v4H3zM3 10h12v4H3zM6 6h.01M6 12h.01',
   terang: 'M9 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM9 1.500v1.500M9 15v1.500M1.500 9H3M15 9h1.500M3.700 3.700l1 1M13.300 13.300l1 1M3.700 14.300l1-1M13.300 4.700l1-1',
   gelap: 'M15 11A6.500 6.500 0 0 1 7 3a6.500 6.500 0 1 0 8 8z',
+  ambang: 'M3 5h12M3 13h12M6 3v4M12 11v4',
   cari: 'M8 13A5 5 0 1 0 8 3a5 5 0 0 0 0 10zM12 12l4 4',
 } as const;
 export type NamaIkon = keyof typeof JALUR;

@@ -51,7 +51,7 @@ export function usePantauUnit(id: string | undefined) {
   const usang = versi.data !== undefined && versiPeta !== undefined && versi.data > versiPeta;
   useEffect(() => {
     if (!usang) return;
-    for (const k of ['unit', 'rawat', 'keluar', 'observasi']) void klien.invalidateQueries({ queryKey: [k] });
+    for (const k of ['unit', 'rawat', 'keluar', 'observasi', 'lab', 'ronde', 'ambang']) void klien.invalidateQueries({ queryKey: [k] });
   }, [usang, versi.data, klien]);
 
   // Akses dicabut saat halaman terbuka: data lama tidak boleh tetap tampil.

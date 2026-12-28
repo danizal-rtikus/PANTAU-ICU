@@ -2,9 +2,13 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, Navigate, NavLink, useParams } from 'react-router';
 import { CARA_KELUAR, daftarKeluar, STATUS_BED, type Bed } from '../../shared/pasien';
+import type { Ambang } from '../../shared/ambang';
+import { statusBed, type StatusBed } from '../../shared/klinis';
 import { ambil, pesanGalat } from '../api';
 import { DialogStatusBed, DialogTerima } from '../DialogPasien';
 import { teksPukul, teksWaktu } from '../format';
+import { teksNilai } from '../isian';
+import { NilaiBertanda, StatusAmbang, teksTandaBatas } from '../klinisUi';
 import type { PantauUnit } from '../pantauUnit';
 import { useSesi } from '../sesi';
 
@@ -12,12 +16,15 @@ export function HalamanPetaUnit({ pantau }: { pantau: PantauUnit }) {
   const { id } = useParams();
   const { saya } = useSesi();
   const [terima, setTerima] = useState<Bed | null>(null);
+  const [saring, setSaring] = useState<'semua' | 'tindakan' | 'perhatian' | 'usang'>('semua');
   const [status, setStatus] = useState<Bed | null>(null);
   const daftar = saya?.unit ?? [];
   const { data, galat } = pantau;
 
   if (!id && daftar[0]) return <Navigate to={`/peta-unit/${daftar[0].id}`} replace />;
   const isi = data?.bed.filter((b) => b.pasien).length ?? 0;
+  const tingkat = data?.bed.map((b) => (b.pasien ? statusBed(b.pasien, data.ambang, Date.now()).tingkat : null)) ?? [];
+  const gawat = tingkat.filter((x) => x === 'tindakan').length;
   const siap = data?.bed.filter((b) => !b.pasien && b.status === 'siap').length ?? 0;
   return (
     <>
@@ -35,11 +42,18 @@ export function HalamanPetaUnit({ pantau }: { pantau: PantauUnit }) {
       ) : (
         <>
           <div className="judul">
-            <h1>{data.nama}</h1>
-            <p className="bantuan">{isi} dari {data.bed.length} bed terisi, {siap} siap dipakai</p>
+            <h1>{gawat ? `${gawat} pasien perlu tindakan` : data.nama}</h1>
+            <p className="bantuan">{isi} dari {data.bed.length} bed terisi, {siap} siap dipakai. <StatusAmbang a={data.ambang} /></p>
           </div>
+          {saya?.peran !== 'layar' && (
+            <div className="saring" role="group" aria-label="Saring bed">
+              {(['semua', 'tindakan', 'perhatian', 'usang'] as const).map((k) => (
+                <button key={k} type="button" className={saring === k ? '' : 'sekunder netral'} aria-pressed={saring === k} onClick={() => setSaring(k)}>{k === 'semua' ? 'Semua bed' : `${TEKS_STATUS[k]} (${tingkat.filter((x) => x === k).length})`}</button>
+              ))}
+            </div>
+          )}
           <ul className="peta">
-            {data.bed.map((b) => <KartuBed key={b.id} b={b} bolehUbah={data.boleh_ubah} terima={() => setTerima(b)} status={() => setStatus(b)} />)}
+            {data.bed.filter((_, i) => saring === 'semua' || tingkat[i] === saring).map((b) => <KartuBed key={b.id} b={b} ambang={data.ambang} bolehUbah={data.boleh_ubah} terima={() => setTerima(b)} status={() => setStatus(b)} />)}
           </ul>
           {saya?.peran !== 'layar' && <PasienKeluar key={id} unit={id} />}
         </>
@@ -50,7 +64,7 @@ export function HalamanPetaUnit({ pantau }: { pantau: PantauUnit }) {
   );
 }
 
-export function KartuBed({ b, bolehUbah, terima, status }: { b: Bed; bolehUbah: boolean; terima: () => void; status: () => void }) {
+export function KartuBed({ b, ambang, bolehUbah, terima, status }: { b: Bed; ambang: Ambang; bolehUbah: boolean; terima: () => void; status: () => void }) {
   const p = b.pasien;
   if (!p)
     return (
@@ -65,13 +79,14 @@ export function KartuBed({ b, bolehUbah, terima, status }: { b: Bed; bolehUbah: 
         )}
       </li>
     );
+  const s = statusBed(p, ambang, Date.now());
   const sapaan = p.jenis_kelamin === 'L' ? 'Tn. ' : p.jenis_kelamin === 'P' ? 'Ny. ' : '';
   return (
-    <li className="bed">
-      <div className="bed-atas"><h2>Bed {b.kode}</h2><span className="pil">Hari ke-{p.hari_ke}</span></div>
+    <li className={`bed ${s.tingkat === 'tindakan' ? 'gawat' : ''}`}>
+      <div className="bed-atas"><h2>Bed {b.kode}</h2><span className={`pil s-${s.tingkat}`}>{TEKS_STATUS[s.tingkat]}</span></div>
       {p.rawat_id ? <Link className="bed-nama" to={`/pasien/${p.rawat_id}`}>{sapaan}{p.inisial}, {p.umur} th</Link> : <span className="bed-nama">{p.inisial}</span>}
-      {p.diagnosis && <p className="bantuan">{p.diagnosis}</p>}
-      <VitalBed v={p.vital ?? null} />
+      <p className="bantuan">Hari ke-{p.hari_ke}{p.diagnosis && `. ${p.diagnosis}`}</p>
+      <VitalBed v={p.vital ?? null} a={ambang} s={s} />
       {p.rawat_id && (
         <div className="bed-kaki">
           <span>{p.no_rm}</span>
@@ -82,17 +97,18 @@ export function KartuBed({ b, bolehUbah, terima, status }: { b: Bed; bolehUbah: 
   );
 }
 
-// Observasi dijadwalkan per jam. Lebih dari 2 jam tanpa data baru ditandai supaya angka lama tidak dikira angka sekarang.
-export const BATAS_USANG_MS = 2 * 3_600_000;
-function VitalBed({ v }: { v: NonNullable<Bed['pasien']>['vital'] | null }) {
-  if (!v) return <p className="bantuan">Belum ada observasi</p>;
-  const usang = Date.now() - Date.parse(v.jam) > BATAS_USANG_MS;
+const TEKS_STATUS: Record<StatusBed['tingkat'], string> = { tindakan: 'Perlu tindakan', perhatian: 'Perhatian', usang: 'Data usang', dalam: 'Dalam batas', kosong: 'Belum ada data' };
+function VitalBed({ v, a, s }: { v: NonNullable<Bed['pasien']>['vital'] | null; a: Ambang; s: StatusBed }) {
+  const utama = s.tanda[0];
   return (
     <>
-      <dl className={`vital ${usang ? 'usang' : ''}`}>
-        {([['MAP', v.map], ['HR', v.hr], ['SpO₂', v.spo2], ['RR', v.rr]] as const).map(([k, n]) => <div key={k}><dt>{k}</dt><dd>{n ?? '–'}</dd></div>)}
-      </dl>
-      <p className={usang ? 'tanda-usang' : 'bantuan'}>{usang ? 'Data usang, terakhir' : 'Pukul'} {usang ? teksWaktu(v.jam) : teksPukul(v.jam)}</p>
+      {v && (
+        <dl className={`vital ${s.usang ? 'usang' : ''}`}>
+          {([['MAP', 'map', v.map], ['HR', 'hr', v.hr], ['SpO₂', 'spo2', v.spo2], ['RR', 'rr', v.rr]] as const).map(([l, k, n]) => <div key={k}><dt>{l}</dt><dd>{n === null ? '–' : <NilaiBertanda a={a} kode={k} v={n} />}</dd></div>)}
+        </dl>
+      )}
+      <p className={s.usang ? 'tanda-usang' : 'bantuan'}>{!v ? 'Belum ada observasi' : s.usang ? `Data usang, terakhir ${teksWaktu(v.jam)}` : `Pukul ${teksPukul(v.jam)}`}</p>
+      {utama && <p className="alasan">{utama.label} {teksNilai(utama.nilai)}, {teksTandaBatas(utama.tanda)}{s.tanda.length > 1 && `, dan ${s.tanda.length - 1} nilai lain`}</p>}
     </>
   );
 }

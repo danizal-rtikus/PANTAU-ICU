@@ -128,7 +128,7 @@ describe('hak akses', () => {
   it('layar dinding hanya menerima inisial', async () => {
     const p = await peta(LAYAR);
     expect(p.boleh_ubah).toBe(false);
-    expect(Object.keys(p.bed[2]!.pasien!).sort()).toEqual(['hari_ke', 'inisial', 'vital']);
+    expect(Object.keys(p.bed[2]!.pasien!).sort()).toEqual(['hari_ke', 'inisial', 'lab', 'vital']);
     expect(await detail((await bed('03')).pasien!.rawat_id, LAYAR)).toBeNull();
     expect(await k.sebagai(LAYAR, 'select public.pasien_keluar($1) h', [k.icu])).toBeNull();
   });

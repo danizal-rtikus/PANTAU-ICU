@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { tandai, type Ambang } from '../shared/ambang';
 import { hitungMap, JAM_MS, type BarisJam } from '../shared/observasi';
 import { teksPukul } from './format';
 
-const LEBAR = 1340, KIRI = 56, KANAN = 1188, ACUAN_MAP = 65;
+const LEBAR = 1340, KIRI = 56, KANAN = 1188;
 type Titik = { i: number; t: number; s: number | null; d: number | null; m: number | null; h: number | null };
 type Kunci = 's' | 'd' | 'm' | 'h';
 
@@ -35,7 +36,8 @@ export function titikGrafik(baris: BarisJam[], akhir: number, rentang: number): 
   });
 }
 
-export function GrafikHemodinamik({ baris, akhir }: { baris: BarisJam[]; akhir: number }) {
+export function GrafikHemodinamik({ baris, akhir, ambang }: { baris: BarisJam[]; akhir: number; ambang: Ambang }) {
+  const acuan = ambang.butir.find((b) => b.kode === 'map')?.tb ?? null;
   const [rentang, setRentang] = useState(24);
   const [tunjuk, setTunjuk] = useState<number | null>(null);
   const titik = titikGrafik(baris, akhir, rentang);
@@ -73,12 +75,13 @@ export function GrafikHemodinamik({ baris, akhir }: { baris: BarisJam[]; akhir: 
                   {g.length === 1 && <><circle cx={X(g[0]!.i)} cy={A.y(g[0]!.m!)} r="4" className="g-titik-map" /><line x1={X(g[0]!.i)} x2={X(g[0]!.i)} y1={A.y(g[0]!.s!)} y2={A.y(g[0]!.d!)} className="g-tepi" /></>}
                 </g>
               ))}
-              <line x1="44" x2="1200" y1={A.y(ACUAN_MAP)} y2={A.y(ACUAN_MAP)} className="g-acuan" />
+              {acuan !== null && <line x1="44" x2="1200" y1={A.y(acuan)} y2={A.y(acuan)} className="g-acuan" />}
+              {td.filter((p) => tandai(ambang, 'map', p.m)?.tingkat === 'tindakan').map((p) => <circle key={p.i} cx={X(p.i)} cy={A.y(p.m!)} r="6" className="g-titik-luar" />)}
               {potong(titik, 'h').map((g) => <g key={g[0]!.i}><polyline points={garis(g, 'h', B.y)} className="g-hr" />{g.length === 1 && <circle cx={X(g[0]!.i)} cy={B.y(g[0]!.h!)} r="4" className="g-titik-hr" />}</g>)}
               {tunjuk !== null && <line x1={X(tunjuk)} x2={X(tunjuk)} y1="22" y2="332" className="g-tunjuk" />}
               {ltd && (
                 <>
-                  <circle cx={X(ltd.i)} cy={A.y(ltd.m!)} r="6" className="g-titik-map" />
+                  {!tandai(ambang, 'map', ltd.m) && <circle cx={X(ltd.i)} cy={A.y(ltd.m!)} r="6" className="g-titik-map" />}
                   <text x="1214" y={Math.min(A.y(ltd.s!), A.y(ltd.m!) - 17) + 5}>Sistol {ltd.s}</text>
                   <text x="1214" y={A.y(ltd.m!) + 5} className="g-label-map">MAP {ltd.m}</text>
                   <text x="1214" y={Math.max(A.y(ltd.d!), A.y(ltd.m!) + 17) + 5}>Diastol {ltd.d}</text>
@@ -89,7 +92,7 @@ export function GrafikHemodinamik({ baris, akhir }: { baris: BarisJam[]; akhir: 
               {titik.map((p) => <rect key={p.i} x={X(p.i) - w / 2} y="20" width={w} height="314" fill="transparent" onPointerEnter={() => setTunjuk(p.i)} onPointerDown={() => setTunjuk(p.i)} />)}
             </svg>
           </div>
-          <p className="bantuan">Area biru: rentang sistol sampai diastol. Garis putus: acuan MAP {ACUAN_MAP}, belum disahkan tim klinis. Garis terputus berarti jam itu belum diisi.</p>
+          <p className="bantuan">Area biru: rentang sistol sampai diastol. {acuan !== null && <>Garis putus dan titik merah: MAP ≤{acuan}{!ambang.disahkan && ', belum disahkan'}. </>}Garis terputus berarti jam itu belum diisi.</p>
         </>
       )}
     </section>
